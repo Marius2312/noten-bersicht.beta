@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notenübersicht mit Adminpanel</title>
+</head>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #f4f6f8;
+  color: #333;
+  margin: 0;
+  padding: 40px 20px;
+}
+
+#welcomeBanner {
+  font-size: 1.2em;
+  font-weight: 600;
+  color: #1a73e8;
+  background-color: #ffffff;
+  padding: 15px 30px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  width: fit-content;
+  margin: 0 auto 30px auto;
+  animation: slideIn 1s ease-out forwards;
+}
+
+@keyframes slideIn {
+  0% {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+h1, h2, h3 {
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 15px;
+}
+
+input[type="text"],
+input[type="password"],
+button {
+  font-size: 1em;
+  padding: 10px 12px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  width: 100%;
+  max-width: 300px;
+  box-sizing: border-box;
+  transition: border 0.2s ease;
+}
+
+input:focus {
+  border-color: #1a73e8;
+  outline: none;
+}
+
+button {
+  background-color: #1a73e8;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #155ab6;
+}
+
+#notenPanel,
+#adminPanel,
+#adminLogin {
+  background: #fff;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  margin-top: 30px;
+  max-width: 600px;
+}
+
+#faecherContainer > div {
+  background-color: #f9fafb;
+  border: 1px solid #ddd;
+  padding: 15px;
+  margin: 15px 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+
+ul {
+  padding-left: 0;
+  list-style: none;
+  margin-top: 10px;
+}
+
+ul li {
+  font-size: 1.1em;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+}
+
+ul li button {
+  font-size: 0.8em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background-color: #e53935;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+ul li button:hover {
+  background-color: #c62828;
+}
+
+.fach-loeschen-btn {
+  font-size: 0.7em;
+  padding: 3px 8px;
+  margin-top: 10px;
+  display: block;
+  background-color: #e53935;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.fach-loeschen-btn:hover {
+  background-color: #c62828;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 10px;
+  }
+
+  #welcomeBanner {
+    font-size: 1em;
+    padding: 10px;
+    text-align: center;
+    margin: 10px auto;
+  }
+
+  h1, h2, h3 {
+    font-size: 1.2em;
+    text-align: center;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  button {
+    max-width: 100%;
+    font-size: 1em;
+  }
+
+  #notenPanel,
+  #adminPanel,
+  #adminLogin {
+    padding: 15px;
+    margin-top: 20px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  ul li {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 1em;
+  }
+
+  ul li button {
+    margin-top: 5px;
+    align-self: flex-end;
+  }
+
+  .fach-loeschen-btn {
+    font-size: 0.8em;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+</style>
+
+
+
+
+
+<body>
+  
+  <div id="welcomeBanner">Willkommen bei Deiner Notenübersicht Beta Version – Danke fürs Unterstützen 🎓</div>
+  <h1>🔐 Nutzer-Login</h1>
+  <input type="text" id="username" placeholder="Benutzername" />
+  <input type="password" id="password" placeholder="Passwort" />
+  <button onclick="login()">Einloggen</button>
+  <button onclick="showAdminLogin()">🔧 Adminpanel öffnen</button>
+  <button onclick="logout()">🚪 Logout</button>
+
+  <div id="adminLogin" style="display:none;">
+    <h2>Admin-Login</h2>
+    <input type="text" id="adminUser" placeholder="Name" />
+    <input type="password" id="adminPass" placeholder="Passwort" />
+    <button onclick="adminLogin()">Admin einloggen</button>
+  </div>
+
+  <div id="adminPanel" style="display:none;">
+    <h2>🛠️ Admin-Panel</h2>
+    <div id="userList"></div>
+  </div>
+
+  <div id="notenPanel" style="display:none;">
+    <h2>📚 Notenübersicht</h2>
+    <input type="text" id="fachName" placeholder="Fachname" />
+    <button onclick="addFach()">Fach hinzufügen</button>
+    <div id="faecherContainer"></div>
+  </div>
+
+  <script>
+   
+   const benutzerListe = [
+  { user: "Marius", pass: "Marius_217", blocked: false },
+  { user: "Alex", pass: "Alex_123", blocked: false },
+  { user: "Colin", pass: "Colin_876", blocked: false }
+];
+
+   let currentUser = null;
+    let faecher = {};
+
+    window.onload = function () {
+  const savedUser = localStorage.getItem("currentUser");
+  if (savedUser) {
+    currentUser = savedUser;
+    faecher = JSON.parse(localStorage.getItem("noten_" + currentUser)) || {};
+    document.getElementById("notenPanel").style.display = "block";
+    renderFaecher();
+  }
+
+  // Benutzerliste anzeigen, falls vorhanden
+  renderUserList(); // <- NEU
+};
+
+
+    function showAdminLogin() {
+      document.getElementById("adminLogin").style.display = "block";
+    }
+
+    function adminLogin() {
+      const user = document.getElementById("adminUser").value;
+      const pass = document.getElementById("adminPass").value;
+      if (user === "Admin" && pass === "Marius12321") {
+        document.getElementById("adminLogin").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        renderUserList();
+      } else {
+        alert("Falscher Adminname oder Passwort.");
+      }
+    }
+
+    function login() {
+  const user = document.getElementById("username").value;
+  const pass = document.getElementById("password").value;
+  const found = benutzerListe.find(u => u.user === user && u.pass === pass);
+  if (found) {
+    if (found.blocked) {
+      alert("Zugang gesperrt.");
+      return;
+    }
+    currentUser = user;
+    localStorage.setItem("currentUser", user);
+    faecher = JSON.parse(localStorage.getItem("noten_" + user)) || {};
+    document.getElementById("notenPanel").style.display = "block";
+    renderFaecher();
+  } else {
+    alert("Falscher Benutzername oder Passwort.");
+  }
+}
+
+
+    function logout() {
+      localStorage.removeItem("currentUser");
+      currentUser = null;
+      faecher = {};
+      document.getElementById("notenPanel").style.display = "none";
+    }
+
+    function createUser() {
+      const user = document.getElementById("newUser").value;
+      const pass = document.getElementById("newPass").value;
+      if (!user || !pass) return alert("Bitte Benutzername und Passwort eingeben.");
+      if (localStorage.getItem("user_" + user)) return alert("Benutzer existiert bereits.");
+      localStorage.setItem("user_" + user, JSON.stringify({ pass: pass, blocked: false }));
+      renderUserList();
+    }
+
+   function renderUserList() {
+  const list = document.getElementById("userList");
+  list.innerHTML = "";
+  benutzerListe.forEach(u => {
+    list.innerHTML += `<div>
+      <strong>${u.user}</strong> – Passwort: ${u.pass}
+    </div>`;
+  });
+}
+
+
+    function toggleBlock(user) {
+      const data = benutzerListe.find(u => u.user === user);
+      if (data) {
+        data.blocked = !data.blocked;
+      }
+      renderUserList();
+    }
+
+    function deleteUser(user) {
+      const index = benutzerListe.findIndex(u => u.user === user);
+      if (index !== -1) {
+        benutzerListe.splice(index, 1);
+      }
+      localStorage.removeItem("noten_" + user);
+      renderUserList();
+    }
+
+    function addFach() {
+      const name = document.getElementById("fachName").value;
+      if (name && !faecher[name]) {
+        faecher[name] = [];
+        localStorage.setItem("noten_" + currentUser, JSON.stringify(faecher));
+        renderFaecher();
+      }
+    }
+
+    function deleteFach(fach) {
+      delete faecher[fach];
+      localStorage.setItem("noten_" + currentUser, JSON.stringify(faecher));
+      renderFaecher();
+    }
+
+    function renderFaecher() {
+      const container = document.getElementById("faecherContainer");
+      container.innerHTML = "";
+      for (const fach in faecher) {
+        const noten = faecher[fach];
+        const avg = noten.length ? (noten.reduce((a,b)=>a+b,0)/noten.length).toFixed(2) : "-";
+        const color = noten.length ? getColorForNote(avg) : "#ccc";
+        container.innerHTML += `<div style="border:1px solid #999; padding:10px; margin:10px 0;">
+          <h3 style="background-color:${color}; padding:5px;">
+            ${fach} – Durchschnitt: ${avg}
+           <button class="fach-loeschen-btn" onclick="deleteFach('${fach}')">🗑️ Fach löschen</button>
+          </h3>
+          <input type="text" id="noteInput_${fach}" placeholder="Note" />
+          <button onclick="addNote('${fach}')">Note hinzufügen</button>
+          <ul>${noten.map((n,i)=>`<li>${n} <button onclick="deleteNote('${fach}',${i})">X</button></li>`).join("")}</ul>
+        </div>`;
+      }
+    }
+
+    function getColorForNote(avg) {
+      avg = parseFloat(avg);
+      if (isNaN(avg)) return "#ccc";
+      const r = Math.min(255, Math.round((avg - 1) * 51));
+      const g = Math.max(0, 255 - Math.round((avg - 1) * 51));
+      return `rgb(${r},${g},100)`;
+    }
+
+    function addNote(fach) {
+      const input = document.getElementById("noteInput_" + fach);
+      const note = parseFloat(input.value.replace(",", "."));
+      if (!isNaN(note)) {
+        faecher[fach].push(note);
+        localStorage.setItem("noten_" + currentUser, JSON.stringify(faecher));
+        renderFaecher();
+      }
+    }
+
+    function deleteNote(fach, index) {
+      faecher[fach].splice(index, 1);
+      localStorage.setItem("noten_" + currentUser, JSON.stringify(faecher));
+      renderFaecher();
+    }
+  </script>
+</body>
+</html>
